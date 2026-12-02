@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DDHS 360° Appraisal Dashboard</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: colour bands span the width; content sits in a centred column up to 1200px.
+   One light theme, with every colour set as a token on :root. Green is the only brand colour.
+   Semantic tags (strength, priority, blind spot, met, not met) use their own hues. */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #1f2933;
+  --muted: #5b6672;
+  --line: #d9dee5;
+  --accent: #0b6e4f;
+  --on-accent: #ffffff;
+  --focus: #175cd3;
+  --good: #067647;   --good-bg: #dcfae6;
+  --bad: #b42318;    --bad-bg: #fee4e2;
+  --warn: #7a3e05;   --warn-bg: #fef0c7;
+  --info: #175cd3;   --info-bg: #d1e9ff;
+  --neutral-bg: #eef0f3;
+  --self: #7a5af8;
+  --notice-bg: #fffaeb; --notice-line: #fedf89; --notice-ink: #7a2e0e;
+}
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+.band { background: var(--accent); color: var(--on-accent); }
+.band.nav { background: var(--card); color: var(--ink); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-block: 14px; }
+.head h1 { font-size: 18px; margin: 0; }
+.head p { margin: 2px 0 0; font-size: 13px; }
+.main { padding-block: 18px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.navlinks { display: flex; gap: 4px; flex-wrap: wrap; }
+.navlinks button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 14px; color: var(--muted); font: inherit; cursor: pointer; }
+.navlinks button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+button.primary { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
+button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+select, input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); max-width: 100%; }
+textarea { width: 100%; min-width: 0; min-height: 56px; }
+textarea.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; min-height: 90px; }
+.view { display: none; }
+.view.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+.card h3 { margin: 0 0 10px; font-size: 16px; }
+.controls { margin-bottom: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.kpi .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: 12px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin: 2px 2px 2px 0; white-space: nowrap; }
+.t-str { background: var(--good-bg); color: var(--good); }
+.t-imp { background: var(--bad-bg); color: var(--bad); }
+.t-blind { background: var(--warn-bg); color: var(--warn); }
+.t-hid { background: var(--info-bg); color: var(--info); }
+.t-na { background: var(--neutral-bg); color: var(--muted); }
+.bar-wrap { position: relative; height: 10px; background: var(--neutral-bg); border-radius: 6px; margin: 3px 0 8px; }
+.bar { height: 100%; border-radius: 6px; }
+.bar.self { background: var(--self); }
+.bar.others { background: var(--accent); }
+.muted { color: var(--muted); }
+.note { font-size: 12px; color: var(--muted); }
+.notice { background: var(--notice-bg); border: 1px solid var(--notice-line); color: var(--notice-ink); padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; }
+.notice.error { background: var(--bad-bg); border-color: #fda29b; color: var(--bad); }
+.notice.inline { margin: 0 0 12px; }
+h4 { margin: 14px 0 4px; }
+ul { margin: 0 0 0 18px; padding: 0; }
+li { margin: 3px 0; }
+code { background: var(--neutral-bg); padding: 1px 4px; border-radius: 4px; }
+.stack > * + * { margin-top: 12px; }
+.read { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.summary { font-size: 14px; margin: 10px 0 0; }
+/* Radar series colours: self keeps the violet used across the page; other raters use a
+   more saturated green than the brand accent, which reads grey as a data colour. */
+:root { --radar-self: #7a5af8; --radar-others: #0f8a5f; }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.overview-grid > .card { margin-bottom: 0; }
+@media (min-width: 860px) { .overview-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); } }
+.radar { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.radar-label { font-size: 11px; fill: var(--muted); }
+.radar-scale { font-size: 10px; fill: var(--muted); }
+.radar-self { fill: var(--radar-self); fill-opacity: .14; stroke: var(--radar-self); stroke-width: 2; stroke-linejoin: round; }
+.radar-others { fill: var(--radar-others); fill-opacity: .14; stroke: var(--radar-others); stroke-width: 2; stroke-linejoin: round; }
+.radar-self-dot { fill: var(--radar-self); }
+.radar-others-dot { fill: var(--radar-others); }
+.radar path { transition: d .5s ease; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.site-foot { padding-block: 18px 28px; font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .radar path { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap head">
+    <div>
+      <h1>DDHS 360° Appraisal Dashboard</h1>
+      <p>Leadership ratings and service delivery indicators, aligned to the study phases</p>
+    </div>
+    <div class="row">
+      <button class="ghost" id="btnLoadRatings" type="button">Load ratings CSV</button>
+      <input type="file" id="fileRatings" accept=".csv,text/csv" hidden>
+      <button class="ghost" id="btnLoadService" type="button">Load service CSV</button>
+      <input type="file" id="fileService" accept=".csv,text/csv" hidden>
+      <button class="ghost" id="btnDemo" type="button">Show demo data</button>
+      <button class="ghost" id="btnTemplates" type="button">Templates</button>
+    </div>
+  </div>
+</header>
+
+<nav class="band nav" aria-label="Sections">
+  <div class="wrap navlinks">
+    <button type="button" data-view="overview" class="active">Overview</button>
+    <button type="button" data-view="groups">Rater groups</button>
+    <button type="button" data-view="service">Service delivery</button>
+    <button type="button" data-view="portfolio">All DDHS</button>
+    <button type="button" data-view="alignment">GHS alignment</button>
+    <button type="button" data-view="actions">Action plan</button>
+    <button type="button" data-view="method">Method and limits</button>
+  </div>
+</nav>
+
+<main class="wrap main">
+  <div id="status" class="notice" role="status"></div>
+
+  <div class="card row controls">
+    <label>DDHS <select id="targetSel"></select></label>
+    <span class="muted" id="targetMeta"></span>
+    <span class="tag t-blind" id="sourceTag" hidden>Demo data: synthetic, not real districts</span>
+  </div>
+
+  <section class="view active" id="view-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="overview-grid">
+      <div class="card">
+        <h3>Profile radar</h3>
+        <div id="radar"></div>
+      </div>
+      <div class="card">
+        <h3>Domain profile: self vs. other raters</h3>
+      <p class="read"><strong>How to read:</strong> bars show averages on a 1 to 5 scale. The tag gives the reading for each domain.</p>
+        <div id="profile"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Strengths, blind spots and priority areas</h3>
+      <p class="read"><strong>How to read:</strong> strengths and priorities use other raters only. A blind spot means self rates a domain at least 0.75 above others.</p>
+      <div id="findings"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-groups">
+    <div class="card">
+      <h3>Mean score by rater group</h3>
+      <p class="read"><strong>How to read:</strong> each cell is the mean for one rater group in one domain. Read across a row to see whether the groups agree.</p>
+      <p class="muted">Shading: red below 3.0, amber from 3.0 to 3.9, green from 4.0. Rater groups with fewer than <span data-min></span> raters are hidden to protect anonymity, as the protocol requires. Self is always shown.</p>
+      <div id="groupTable"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-service">
+    <div class="card">
+      <h3>Service indicators <span class="muted" id="serviceFor" style="font-weight: 400; font-size: 14px"></span></h3>
+      <p class="read"><strong>How to read:</strong> each row is one indicator. Status uses the latest period with data. Change since baseline counts as better when it moves towards the target.</p>
+      <p class="summary" id="serviceSummary"></p>
+      <p class="muted">Each indicator is checked against its target at its latest period with data. Targets come from the Ghana district KPI list in the administered instrument and may vary by programme. Confirm current targets with GHS before use.</p>
+      <div id="serviceTable"></div>
+    </div>
+    <div class="card">
+      <h3>All DDHS: latest value</h3>
+      <p class="read"><strong>How to read:</strong> each cell is the latest value for one DDHS. Green meets its target and red does not. The small label gives the period of that value.</p>
+      <div id="serviceMatrix"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-portfolio">
+    <div class="card">
+      <h3>All DDHS: mean score from other raters</h3>
+      <p class="muted">Shows which domains recur across districts, so support can be coordinated at regional level.</p>
+      <p class="read"><strong>How to read:</strong> each cell is the other-rater mean for one DDHS and domain. Red or amber cells that recur down a column point to needs that regional support could address together.</p>
+      <div id="portfolioTable"></div>
+    </div>
+    <div class="card" id="sharedPriorities"></div>
+  </section>
+
+  <section class="view" id="view-alignment">
+    <div class="card">
+      <h3>Alignment with study phases and GHS appraisal</h3>
+      <p class="muted">The dashboard follows the protocol timeline. Where the GHS appraisal cycle is documented, the link is shown. Entries marked <strong>To confirm</strong> need the GHS performance management policy or forms, which were not available for this review. The GHS links come from a staff survey in one region, not from official policy.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Study phase (protocol)</th><th>When</th><th>What the dashboard uses</th><th>GHS appraisal link</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Baseline assessment</strong></td>
+              <td>Baseline</td>
+              <td>Ratings CSV, and service indicators with period <code>baseline</code></td>
+              <td>Routine annual appraisal. In the survey, 47.7% of staff who had completed a form said they did it yearly.</td>
+              <td><span class="tag t-na">Partly documented</span></td>
+            </tr>
+            <tr>
+              <td><strong>Debrief, feedback report and development plan</strong></td>
+              <td>Months 0 to 1</td>
+              <td>Action plan tab, entered by hand</td>
+              <td>Feedback on appraisal results. In the survey, 57.9% of staff said they had not received feedback.</td>
+              <td><span class="tag t-na">Partly documented</span></td>
+            </tr>
+            <tr>
+              <td><strong>Coaching and follow-up</strong></td>
+              <td>Months 2 to 5 and 7 to 9</td>
+              <td>Action plan tab, entered by hand</td>
+              <td>No GHS equivalent documented.</td>
+              <td><span class="tag t-na">To confirm</span></td>
+            </tr>
+            <tr>
+              <td><strong>Six-month reassessment and progress review</strong></td>
+              <td>Month 6</td>
+              <td>Ratings CSV, and service indicators with period <code>mid_year</code></td>
+              <td>Mid-year evaluation. The survey says appraisals are supposed to be evaluated mid-year, but does not describe that review.</td>
+              <td><span class="tag t-na">To confirm</span></td>
+            </tr>
+            <tr>
+              <td><strong>Endline reassessment</strong></td>
+              <td>Month 12</td>
+              <td>Ratings CSV, and service indicators with period <code>year_end</code></td>
+              <td>Year-end appraisal, which most staff complete yearly.</td>
+              <td><span class="tag t-na">To confirm</span></td>
+            </tr>
+            <tr>
+              <td><strong>Objectives and performance agreement</strong></td>
+              <td>Not documented</td>
+              <td>Not used</td>
+              <td>Not documented in the sources reviewed.</td>
+              <td><span class="tag t-na">To confirm</span></td>
+            </tr>
+            <tr>
+              <td><strong>Promotion-linked appraisal</strong></td>
+              <td>When promotion is due</td>
+              <td>Not used</td>
+              <td>Staff reportedly complete forms for promotion. In the survey, 24.3% completed one at promotion time.</td>
+              <td><span class="tag t-imp">Excluded</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card stack">
+      <h3 style="margin: 0">How the outputs may be used</h3>
+      <ul>
+        <li><strong>For:</strong> developmental feedback, action planning, and coordinated district support.</li>
+        <li><strong>Not for:</strong> GHS ratings, promotion, pay, or discipline. The protocol keeps the Leadership Development Facilitator independent of disciplinary appraisal, and the study does not replace formal supervisory accountability.</li>
+        <li><strong>Timing:</strong> ratings and service indicators are collected at the same three points, so trends line up. Each service period is one of the study phases above.</li>
+        <li><strong>Raters:</strong> a rater group with fewer than <span data-min></span> respondents is not shown.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-actions">
+    <div class="card">
+      <div class="row" style="justify-content: space-between">
+        <h3 style="margin: 0">Coordinated action plan</h3>
+        <div class="row">
+          <button class="primary" id="btnSuggest" type="button">Suggest actions</button>
+          <span class="muted" id="suggestFor"></span>
+          <button class="ghost" id="btnAddBlank" type="button">Add blank action</button>
+          <button class="ghost" id="btnExport" type="button">Copy as CSV</button>
+        </div>
+      </div>
+      <p class="read"><strong>How to read:</strong> suggested actions are starting points for the DHMT, not decisions. Give each one a lead and a date before the review.</p>
+      <p class="muted">"Suggest actions" adds one action for each flagged leadership domain and each service indicator that misses its target at the latest period, for the selected DDHS. Edit any field. The plan is saved in this browser only.</p>
+      <div id="actionsTable"></div>
+      <textarea id="csvOut" class="mono" rows="8" readonly hidden aria-label="Action plan as CSV"></textarea>
+    </div>
+  </section>
+
+  <section class="view" id="view-method">
+    <div class="card">
+      <h3>How it works</h3>
+      <ul>
+        <li><strong>Ratings file:</strong> one row per rating. Columns: <code>target</code> or <code>manager_code</code> (the DDHS), <code>rater_group</code>, then item columns. Form item names (<code>COM01</code> to <code>QUA04</code>) and <code>D1_1</code> style names are both recognised, and Kobo exports with group prefixes (for example <code>section/COM01</code>) work. Item scores are 1 to 5; other values are ignored.</li>
+        <li><strong>Service file:</strong> one row per indicator and period. Columns: <code>ddhs</code>, <code>indicator</code>, <code>period</code>, <code>value</code>. Indicator and period codes are listed in the templates below.</li>
+        <li><strong>Rater groups:</strong> form codes map to six groups: <code>ddhs_self</code> to Self; <code>superior_health</code> and <code>superior_admin</code> to Regional supervisors; <code>peer</code> to Peers; <code>dhmt</code> to DHMT members; <code>facility_head</code> and <code>frontline</code> to Facility managers and frontline; <code>community</code> and <code>partner</code> to Community and partners.</li>
+        <li><strong>Scoring:</strong> each domain score is the mean of its items. Group means average raters equally. "Other raters" pools every non-self rater.</li>
+        <li><strong>Flags:</strong> strength if other raters average 4.0 or more. Priority improvement if below 3.0. Blind spot if self exceeds others by 0.75 or more. Under-rated by self if others exceed self by 0.75 or more. Thresholds are set in the CONFIG block of the page source.</li>
+        <li><strong>Service targets:</strong> an indicator is met when its latest period with data meets the target. Change since baseline is shown in the direction that counts as better.</li>
+        <li><strong>Anonymity:</strong> a rater group with fewer than <span data-min></span> raters is hidden. Self is always shown.</li>
+        <li><strong>Privacy:</strong> the page processes data in your browser and sends nothing to a server. Action plans are kept in this browser only.</li>
+      </ul>
+      <h3 style="margin-top: 18px">Limits to keep in mind</h3>
+      <ul>
+        <li>The 12 domains follow the leadership sections A to L of form v4.2.1: 48 behaviours, four per domain. The form's appraisal environment, organisational justice, voice and decision-space sections are not scored here.</li>
+        <li>Service targets come from the district KPI list in the administered instrument. They may differ from current GHS targets.</li>
+        <li>The thresholds are working heuristics, not validated cut-offs.</li>
+        <li>Groups or districts with very few raters give unstable means. Read them as indicative.</li>
+        <li>Use results for developmental feedback and coordinated support. Do not make punitive or promotion decisions from scores alone.</li>
+        <li>Confirm that ethics approval and participant consent cover storing and analysing this data, including under the Ghana Data Protection Act, 2012 (Act 843).</li>
+      </ul>
+      <h3 style="margin-top: 18px">Templates</h3>
+      <p class="muted">Column names must match these headers. Form exports with group prefixes also work for the ratings file.</p>
+      <p class="note" style="margin: 10px 0 4px">Ratings file</p>
+      <textarea id="templateRatings" class="mono" rows="3" readonly aria-label="Ratings file header"></textarea>
+      <p><button class="ghost" id="btnCopyRatings" type="button">Copy ratings template</button></p>
+      <p class="note" style="margin: 10px 0 4px">Service file</p>
+      <textarea id="templateService" class="mono" rows="2" readonly aria-label="Service file header"></textarea>
+      <p><button class="ghost" id="btnCopyService" type="button">Copy service template</button></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  D-LPAM study, Heidelberg Institute of Global Health (HIGH), Heidelberg University. Demo version with synthetic data; nothing you load leaves your browser.
+  Contact: <a href="mailto:samuel.mayeden@uni-heidelberg.de">samuel.mayeden@uni-heidelberg.de</a>
+</footer>
+
+<script>
+/* ===================== CONFIG (edit here) ===================== */
+const CONFIG = {
+  scale: { min: 1, max: 5 },
+  minRaters: 5,        // protocol: rater groups with fewer than five respondents are not reported
+  strengthAt: 4.0,     // other raters' mean at or above this = strength
+  improveBelow: 3.0,   // other raters' mean below this = priority improvement
+  gapAt: 0.75,         // self minus others at or beyond this = blind spot / under-rated
+  groups: [
+    { key: 'self',       label: 'Self (DDHS)' },
+    { key: 'supervisor', label: 'Regional supervisors' },
+    { key: 'peer',       label: 'Peers' },
+    { key: 'dhmt',       label: 'DHMT members' },
+    { key: 'facility',   label: 'Facility managers and frontline' },
+    { key: 'community',  label: 'Community and partners' }
+  ],
+  // Form rater codes (rater_group) mapped to the groups above.
+  groupCodes: {
+    ddhs_self: 'self',
+    superior_health: 'supervisor', superior_admin: 'supervisor',
+    peer: 'peer',
+    dhmt: 'dhmt',
+    facility_head: 'facility', frontline: 'facility',
+    community: 'community', partner: 'community'
+  },
+  // The 12 leadership domains of the Phase I tool (form v4.2.1, sections A to L, four items each = 48 behaviours).
+  // formItems are the prefixes of the form's item names.
+  domains: [
+    { id: 'D1',  name: 'Communication',                          formItems: ['COM'] },
+    { id: 'D2',  name: 'Team building',                          formItems: ['TEAM'] },
+    { id: 'D3',  name: 'Decision-making',                        formItems: ['DEC'] },
+    { id: 'D4',  name: 'Conflict resolution',                    formItems: ['CON'] },
+    { id: 'D5',  name: 'Community engagement',                   formItems: ['CE'] },
+    { id: 'D6',  name: 'Crisis response',                        formItems: ['CR'] },
+    { id: 'D7',  name: 'Strategic planning',                     formItems: ['SP'] },
+    { id: 'D8',  name: 'Stakeholder coordination',               formItems: ['SC'] },
+    { id: 'D9',  name: 'Transparency and accountability',        formItems: ['TA'] },
+    { id: 'D10', name: 'Resource management',                    formItems: ['RES'] },
+    { id: 'D11', name: 'Supervision and performance monitoring', formItems: ['SUP'] },
+    { id: 'D12', name: 'Quality of care',                        formItems: ['QUA'] }
+  ],
+  // Service delivery indicators from the Ghana district KPI list in the administered instrument
+  // (Supplementary File 4). dir 'min': the target is a floor. dir 'max': the target is a ceiling.
+  indicators: [
+    { id: 'SKILLED',       name: 'Skilled delivery rate',                       target: 80,  dir: 'min', text: '≥ 80%',                       dp: 1, cap: 100 },
+    { id: 'IMMUNISATION',  name: 'Immunisation coverage',                       target: 90,  dir: 'min', text: '≥ 90%',                       dp: 1, cap: 100 },
+    { id: 'MALARIA_TEST',  name: 'Malaria testing rate before treatment',       target: 95,  dir: 'min', text: '≥ 95%',                       dp: 1, cap: 100 },
+    { id: 'DHIMS2_TIMELY', name: 'Timeliness of DHIMS2 reporting',              target: 90,  dir: 'min', text: '≥ 90%',                       dp: 1, cap: 100 },
+    { id: 'SUPERVISION',   name: 'Supportive supervision visits',               target: 1,   dir: 'min', text: '≥ 1 per facility per quarter', dp: 1 },
+    { id: 'OPD_PER_CAPITA',name: 'OPD attendance per capita',                   target: 1.0, dir: 'min', text: '≥ 1.0',                       dp: 2 },
+    { id: 'ABSENTEEISM',   name: 'Staff absenteeism rate',                      target: 5,   dir: 'max', text: '≤ 5%',                        dp: 1, cap: 100 },
+    { id: 'ATTRITION',     name: 'Staff attrition rate',                        target: 5,   dir: 'max', text: '≤ 5%',                        dp: 1, cap: 100 },
+    { id: 'FIN_RETURNS',   name: 'Financial returns submitted on time',         target: 95,  dir: 'min', text: '≥ 95%',                       dp: 1, cap: 100 },
+    { id: 'HEALTH_TALKS',  name: 'Community health talks organised per year',   target: 4,   dir: 'min', text: '≥ 4 per year',                dp: 0 }
+  ],
+  // Appraisal phases in time order. Service data uses these ids as its period codes.
+  phases: [
+    { id: 'baseline', label: 'Baseline' },
+    { id: 'mid_year', label: 'Mid-year' },
+    { id: 'year_end', label: 'Year-end' }
+  ],
+  actionBank: {
+    D1: 'hold a short fortnightly DHMT information meeting, and agree what is shared with facilities and how.',
+    D2: 'agree two team routines (a weekly huddle and a monthly review) and check that DHMT members attend them.',
+    D3: 'agree which decisions the DHMT takes alone and which it takes with facilities, and record the reason for each decision.',
+    D4: 'agree a simple way for DHMT members and facility heads to raise disagreements, and review open issues at each monthly meeting.',
+    D5: 'hold community feedback sessions (health assemblies or community score-cards) and publish the responses.',
+    D6: 'review the last two outbreaks or emergencies, agree one change to the response plan, and test it.',
+    D7: 'hold a district planning review using the latest performance data, and agree three measurable priorities for next quarter.',
+    D8: 'list the key partners (District Assembly, programmes, NGOs) and hold a quarterly coordination meeting with agreed follow-up.',
+    D9: 'publish a monthly list of agreed actions and their status, and review it with the DHMT.',
+    D10: 'prepare a resource-gap and budget-tracking brief for the DHMT and District Assembly, and agree a monthly expenditure review.',
+    D11: 'agree a supportive supervision schedule for every facility, use one checklist, and give written feedback after each visit.',
+    D12: 'review one quality-of-care indicator with facility heads each month, and agree one improvement step.'
+  }
+};
+
+const STATUSES = ['Not started', 'In progress', 'Done', 'Blocked'];
+const LS_KEY = 'ddhs360-actions-v3';
+const EMPTY = '<p class="muted">Load data to see results.</p>';
+const SERVICE_HEADER = 'ddhs,indicator,period,value';
+const STATE = { rows: [], service: [], targets: [], target: null, actions: [], demo: { ratings: false, service: false } };
+
+/* ===================== HELPERS ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const f = v => v == null ? '—' : v.toFixed(2);
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const domainName = id => (CONFIG.domains.find(d => d.id === id) || { name: id }).name;
+const fmt = (ind, v) => v == null ? '—' : v.toFixed(ind.dp);
+
+const PREFIX_TO_DOMAIN = {};
+CONFIG.domains.forEach(d => d.formItems.forEach(p => { PREFIX_TO_DOMAIN[p] = d.id; }));
+const DOMAIN_IDS = new Set(CONFIG.domains.map(d => d.id));
+
+function shade(v) {
+  if (v == null) return '';
+  if (v < CONFIG.improveBelow) return 'var(--bad-bg)';
+  if (v < CONFIG.strengthAt) return 'var(--warn-bg)';
+  return 'var(--good-bg)';
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function notice(msg, isError = false) {
+  const el = $('status');
+  el.textContent = msg;
+  el.classList.toggle('error', isError);
+}
+
+/* ===================== CSV INGEST ===================== */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+      } else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+
+// Form rater codes first, then loose text matches for other exports.
+function normaliseGroup(v) {
+  const raw = String(v ?? '').trim();
+  if (hasOwn(CONFIG.groupCodes, raw)) return CONFIG.groupCodes[raw];
+  const s = raw.toLowerCase();
+  if (/self/.test(s)) return 'self';
+  if (/supervis|regional|superior/.test(s)) return 'supervisor';
+  if (/peer|colleague/.test(s)) return 'peer';
+  if (/dhmt|direct|unit/.test(s)) return 'dhmt';
+  if (/facility|frontline/.test(s)) return 'facility';
+  if (/community|partner|stakeholder|assembly|external/.test(s)) return 'community';
+  return null;
+}
+
+// Maps an item column to a domain id: D1_1 style, or a form item name such as COM01 or CE04.
+function itemDomain(header) {
+  const name = header.split('/').pop().trim();
+  let m = name.match(/^D(\d+)_\d+$/i);
+  if (m && DOMAIN_IDS.has('D' + m[1])) return 'D' + m[1];
+  m = name.match(/^([A-Za-z]+)\d{2}$/);
+  if (m && hasOwn(PREFIX_TO_DOMAIN, m[1].toUpperCase())) return PREFIX_TO_DOMAIN[m[1].toUpperCase()];
+  return null;
+}
+
+function ingestRatings(table) {
+  if (table.length < 2) throw new Error('The ratings file has no data rows.');
+  const header = table[0].map(h => h.trim());
+  const find = re => header.findIndex(h => re.test(h));
+  const iTarget = find(/(^|\/)(target|ddhs|manager_code)(_name|_id)?$/i);
+  const iGroup = find(/(^|\/)rater_?group$/i);
+  if (iGroup < 0) throw new Error('No "rater_group" column found in the ratings file.');
+  const items = [];
+  header.forEach((h, i) => { const d = itemDomain(h); if (d) items.push({ i, d }); });
+  if (!items.length) throw new Error('No item columns found in the ratings file. Expected names such as COM01 or D1_1.');
+
+  const rows = [];
+  let skipped = 0;
+  for (const r of table.slice(1)) {
+    const group = normaliseGroup(r[iGroup]);
+    if (!group) { skipped++; continue; }
+    const target = (iTarget >= 0 ? (r[iTarget] || '').trim() : '') || 'Unnamed DDHS';
+    const buckets = {};
+    for (const it of items) {
+      const v = parseFloat(r[it.i]);
+      if (!Number.isNaN(v) && v >= CONFIG.scale.min && v <= CONFIG.scale.max) (buckets[it.d] ||= []).push(v);
+    }
+    const scores = {};
+    for (const d of CONFIG.domains) if (buckets[d.id]) scores[d.id] = mean(buckets[d.id]);
+    if (Object.keys(scores).length) rows.push({ target, group, scores });
+    else skipped++;
+  }
+  return { rows, skipped };
+}
+
+function ingestService(table) {
+  if (table.length < 2) throw new Error('The service file has no data rows.');
+  const header = table[0].map(h => h.trim().toLowerCase());
+  const iTarget = header.findIndex(h => h === 'ddhs' || h === 'target');
+  const iInd = header.indexOf('indicator');
+  const iPer = header.indexOf('period');
+  const iVal = header.indexOf('value');
+  if (iTarget < 0 || iInd < 0 || iPer < 0 || iVal < 0) {
+    throw new Error('The service file needs the columns ddhs, indicator, period and value.');
+  }
+  const indIds = new Set(CONFIG.indicators.map(i => i.id));
+  const perIds = new Set(CONFIG.phases.map(p => p.id));
+  const rows = [];
+  let skipped = 0;
+  for (const r of table.slice(1)) {
+    const target = (r[iTarget] || '').trim();
+    const id = (r[iInd] || '').trim().toUpperCase();
+    const period = (r[iPer] || '').trim().toLowerCase();
+    const value = parseFloat(r[iVal]);
+    if (!target || !indIds.has(id) || !perIds.has(period) || Number.isNaN(value)) { skipped++; continue; }
+    rows.push({ target, id, period, value });
+  }
+  return { rows, skipped };
+}
+
+// Each loader returns a result instead of showing a message, so callers can report both files together.
+function loadRatings(text, label, isDemo = false) {
+  try {
+    const { rows, skipped } = ingestRatings(parseCSV(text));
+    if (!rows.length) throw new Error('No valid rating rows were found. Check the rater_group values and that item scores are between 1 and 5.');
+    STATE.rows = rows;
+    STATE.demo.ratings = isDemo;
+    const n = new Set(rows.map(r => r.target)).size;
+    return { ok: true, msg: `Loaded ${rows.length} rating rows for ${n} DDHS from ${label}.` +
+      (skipped ? ` ${skipped} row(s) skipped (unrecognised rater_group or no valid scores).` : '') };
+  } catch (err) {
+    return { ok: false, msg: err.message };
+  }
+}
+
+function loadService(text, label, isDemo = false) {
+  try {
+    const { rows, skipped } = ingestService(parseCSV(text));
+    if (!rows.length) throw new Error('No valid service rows were found. Check the indicator and period codes in the templates.');
+    STATE.service = rows;
+    STATE.demo.service = isDemo;
+    const n = new Set(rows.map(r => r.target)).size;
+    return { ok: true, msg: `Loaded ${rows.length} service values for ${n} DDHS from ${label}.` +
+      (skipped ? ` ${skipped} row(s) skipped (unknown indicator or period, or no value).` : '') };
+  } catch (err) {
+    return { ok: false, msg: err.message };
+  }
+}
+
+function commit() {
+  const set = new Set([...STATE.rows.map(r => r.target), ...STATE.service.map(r => r.target)]);
+  STATE.targets = [...set].sort();
+  if (!STATE.targets.includes(STATE.target)) STATE.target = STATE.targets[0] || null;
+  $('targetSel').innerHTML = STATE.targets.map(t =>
+    `<option value="${esc(t)}" ${t === STATE.target ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  $('sourceTag').hidden = !(STATE.demo.ratings || STATE.demo.service);
+  renderAll();
+}
+
+/* ===================== ANALYSIS: RATINGS ===================== */
+function summarise(target) {
+  const rows = STATE.rows.filter(r => r.target === target);
+  const selfRows = rows.filter(r => r.group === 'self');
+  const otherRows = rows.filter(r => r.group !== 'self');
+  const valuesOf = (list, id) => list.map(r => r.scores[id]).filter(v => v != null);
+
+  const domains = CONFIG.domains.map(d => {
+    const selfVals = valuesOf(selfRows, d.id);
+    const otherVals = valuesOf(otherRows, d.id);
+    const groups = {};
+    CONFIG.groups.forEach(g => {
+      const vals = valuesOf(rows.filter(r => r.group === g.key), d.id);
+      const suppressed = g.key !== 'self' && vals.length > 0 && vals.length < CONFIG.minRaters;
+      groups[g.key] = { n: vals.length, suppressed, mean: vals.length && !suppressed ? mean(vals) : null };
+    });
+    const self = mean(selfVals);
+    const others = mean(otherVals);
+    const gap = self != null && others != null ? self - others : null;
+    const flags = [];
+    if (!selfVals.length && !otherVals.length) flags.push('noitems');
+    else if (otherVals.length < CONFIG.minRaters) flags.push('insufficient');
+    else {
+      if (others >= CONFIG.strengthAt) flags.push('strength');
+      if (others < CONFIG.improveBelow) flags.push('improve');
+      if (gap != null && gap >= CONFIG.gapAt) flags.push('blind');
+      if (gap != null && gap <= -CONFIG.gapAt) flags.push('hidden');
+    }
+    return { ...d, self, others, nOthers: otherVals.length, gap, flags, groups };
+  });
+
+  const avg = xs => mean(xs.filter(x => x != null));
+  return {
+    domains,
+    selfCount: selfRows.length,
+    raterCount: otherRows.length,
+    groupsRepresented: CONFIG.groups.filter(g => g.key !== 'self' && rows.some(r => r.group === g.key)).length,
+    overallSelf: avg(domains.map(d => d.self)),
+    overallOthers: avg(domains.map(d => d.others))
+  };
+}
+
+function tags(flags) {
+  const map = {
+    strength: ['t-str', 'Strength'],
+    improve: ['t-imp', 'Priority'],
+    blind: ['t-blind', 'Blind spot'],
+    hidden: ['t-hid', 'Under-rated by self'],
+    insufficient: ['t-na', 'Too few raters'],
+    noitems: ['t-na', 'No scores']
+  };
+  const out = flags.map(x => `<span class="tag ${map[x][0]}">${map[x][1]}</span>`).join('');
+  return out || '<span class="tag t-na">Mid-range</span>';
+}
+
+function profileRow(d) {
+  const bar = (label, v, cls) => v == null
+    ? `<div class="muted" style="font-size: 12px">${label}: —</div>`
+    : `<div class="muted" style="font-size: 12px">${label}: <strong>${v.toFixed(2)}</strong></div>
+       <div class="bar-wrap"><div class="bar ${cls}" style="width: ${((v - CONFIG.scale.min) / (CONFIG.scale.max - CONFIG.scale.min)) * 100}%"></div></div>`;
+  return `<div style="padding: 10px 0; border-bottom: 1px solid var(--line)">
+    <div class="row" style="justify-content: space-between">
+      <strong>${d.id} ${esc(d.name)}</strong><span>${tags(d.flags)}</span>
+    </div>
+    <div class="row" style="gap: 24px; align-items: flex-start">
+      <div style="flex: 1; min-width: 200px">${bar('Self', d.self, 'self')}</div>
+      <div style="flex: 1; min-width: 200px">${bar(`Other raters (n=${d.nOthers})`, d.nOthers < CONFIG.minRaters ? null : d.others, 'others')}</div>
+    </div>
+  </div>`;
+}
+
+/* ===================== RADAR ===================== */
+const RADAR_LABELS = { D1: 'Communication', D2: 'Team', D3: 'Decisions', D4: 'Conflict', D5: 'Community', D6: 'Crisis', D7: 'Strategy', D8: 'Coordination', D9: 'Transparency', D10: 'Resources', D11: 'Supervision', D12: 'Quality' };
+
+// Same values as the profile rows: other raters are hidden for a domain with fewer than minRaters.
+function radarValue(d, key) {
+  if (key === 'self') return d.self;
+  return d.nOthers >= CONFIG.minRaters ? d.others : null;
+}
+
+function radarSVG(S) {
+  const n = S.domains.length;
+  const cx = 200, cy = 150, R = 100;
+  const span = CONFIG.scale.max - CONFIG.scale.min;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const at = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+  const rad = v => R * (v - CONFIG.scale.min) / span;
+  const fx = v => v.toFixed(1);
+
+  const rings = [1, 2, 3, 4, 5].map(level => {
+    const pts = S.domains.map((_, i) => at(i, R * (level - CONFIG.scale.min) / span).map(fx).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="var(--line)"/>`;
+  }).join('');
+  const axes = S.domains.map((_, i) => {
+    const [x, y] = at(i, R);
+    return `<line x1="${cx}" y1="${cy}" x2="${fx(x)}" y2="${fx(y)}" stroke="var(--line)"/>`;
+  }).join('');
+  const scale = [1, 3, 5].map(level => `<text x="${cx + 4}" y="${fx(cy - rad(level) - 2)}" class="radar-scale">${level}</text>`).join('');
+
+  // A domain with no value breaks the outline: segments stop there and the shape only closes when every domain has a value.
+  const series = (key, cls, label) => {
+    const v = S.domains.map(d => radarValue(d, key));
+    let path = '';
+    v.forEach((x, i) => {
+      if (x == null) return;
+      const [px, py] = at(i, rad(x));
+      path += `${i === 0 || v[i - 1] == null ? 'M' : 'L'}${fx(px)},${fx(py)}`;
+    });
+    if (v.every(x => x != null)) path += 'Z';
+    const dots = v.map((x, i) => {
+      if (x == null) return '';
+      const [px, py] = at(i, rad(x));
+      return `<circle cx="${fx(px)}" cy="${fx(py)}" r="3.5" class="${cls}-dot"><title>${esc(label)}, ${esc(S.domains[i].name)}: ${x.toFixed(2)}</title></circle>`;
+    }).join('');
+    return (path ? `<path d="${path}" class="${cls}"/>` : '') + dots;
+  };
+
+  const labels = S.domains.map((d, i) => {
+    const [x, y] = at(i, R + 16);
+    const c = Math.cos(ang(i));
+    const anchor = c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle';
+    return `<text x="${fx(x)}" y="${fx(y)}" text-anchor="${anchor}" dominant-baseline="middle" class="radar-label">${esc(RADAR_LABELS[d.id] || d.id)}</text>`;
+  }).join('');
+
+  const ariaText = `Radar chart of ${n} domains. Self average ${f(S.overallSelf)}.` +
+    (S.raterCount >= CONFIG.minRaters ? ` Other raters average ${f(S.overallOthers)}.` : ' Other raters are hidden until there are enough responses.');
+  return `<svg class="radar" viewBox="0 0 400 300" role="img" aria-label="${esc(ariaText)}">${rings}${axes}${series('self', 'radar-self', 'Self')}${series('others', 'radar-others', 'Other raters')}${scale}${labels}</svg>`;
+}
+
+function radarCard(S) {
+  const othersShown = S.raterCount >= CONFIG.minRaters;
+  return radarSVG(S) +
+    '<div class="legend"><span><i class="sw" style="background: var(--radar-self)"></i>Self</span>' +
+    '<span><i class="sw" style="background: var(--radar-others)"></i>Other raters</span></div>' +
+    (othersShown ? '' : `<p class="note" style="text-align: center">Other raters are hidden until at least ${CONFIG.minRaters} respond.</p>`) +
+    '<p class="note" style="text-align: center; margin-top: 6px">Points further out mean higher scores on a 1 to 5 scale. Where the shapes sit apart, self and other raters see that domain differently. A domain with no scores shows no point.</p>' +
+    `<p class="summary">${radarSummary(S)}</p>`;
+}
+
+// One-sentence readings of the current view. They update with the data.
+function radarSummary(S) {
+  const withSelf = S.domains.filter(d => d.self != null);
+  if (!withSelf.length) return 'No scores yet for this DDHS.';
+  const hi = [...withSelf].sort((a, b) => b.self - a.self)[0];
+  const lo = [...withSelf].sort((a, b) => a.self - b.self)[0];
+  const text = `Self rates ${hi.name} highest (${f(hi.self)}) and ${lo.name} lowest (${f(lo.self)}).`;
+  const compared = S.domains.filter(d => d.self != null && radarValue(d, 'others') != null);
+  if (!compared.length) return text + ' Other raters are hidden for this DDHS.';
+  const widest = [...compared].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
+  if (Math.abs(widest.gap) < 0.05) return text + ' Self and other raters agree closely on every domain.';
+  const dir = widest.gap > 0 ? 'higher' : 'lower';
+  return text + ` The widest gap is ${widest.name}, where self is ${f(Math.abs(widest.gap))} ${dir} than other raters.`;
+}
+
+function serviceSummary(sv) {
+  const withData = sv.filter(x => x.met !== null);
+  if (!withData.length) return 'No service values yet for this DDHS.';
+  const metCount = withData.filter(x => x.met).length;
+  if (metCount === withData.length) return `All ${withData.length} indicators with data meet target at their latest period.`;
+  const shortfall = x => x.ind.dir === 'min'
+    ? (x.latest.value - x.ind.target) / x.ind.target
+    : (x.ind.target - x.latest.value) / x.ind.target;
+  const worst = [...withData].sort((a, b) => shortfall(a) - shortfall(b))[0];
+  return `${metCount} of ${withData.length} indicators meet target at their latest period. Furthest from target: ${worst.ind.name} (${fmt(worst.ind, worst.latest.value)}, target ${worst.ind.text}).`;
+}
+
+function findingsHTML(S) {
+  const pick = (flag, sort) => S.domains.filter(d => d.flags.includes(flag)).sort(sort);
+  const section = (title, arr, line, empty) =>
+    `<h4>${title}</h4>` + (arr.length
+      ? `<ul>${arr.map(d => `<li><strong>${d.id} ${esc(d.name)}</strong>: ${line(d)}</li>`).join('')}</ul>`
+      : `<p class="muted" style="margin: 0">${empty}</p>`);
+  const thin = S.domains.filter(d => d.flags.includes('insufficient')).length;
+  const noItems = S.domains.filter(d => d.flags.includes('noitems')).length;
+  return (thin ? `<div class="notice inline">${thin} domain(s) have fewer than ${CONFIG.minRaters} other raters. Read those scores with caution.</div>` : '') +
+    (noItems ? `<div class="notice inline">${noItems} domain(s) have no scores in this file.</div>` : '') +
+    section('Strengths (other raters rate highly)', pick('strength', (a, b) => b.others - a.others),
+      d => `other raters average ${f(d.others)}`, 'No domain reached the strength threshold.') +
+    section('Priority improvement areas', pick('improve', (a, b) => a.others - b.others),
+      d => `other raters average ${f(d.others)}`, 'No domain fell below the improvement threshold.') +
+    section('Blind spots (self rates higher than others)', pick('blind', (a, b) => b.gap - a.gap),
+      d => `self is ${f(d.gap)} higher than others`, 'No blind spots detected.') +
+    section('Under-rated by self (others rate higher than self)', pick('hidden', (a, b) => a.gap - b.gap),
+      d => `others are ${f(-d.gap)} higher than self`, 'None detected.');
+}
+
+/* ===================== ANALYSIS: SERVICE ===================== */
+// For each indicator: values by period, the latest period with data, whether that meets the target,
+// and the change from baseline in the direction that counts as better.
+function serviceFor(target) {
+  return CONFIG.indicators.map(ind => {
+    const values = {};
+    STATE.service.forEach(r => { if (r.target === target && r.id === ind.id) values[r.period] = r.value; });
+    let latest = null;
+    CONFIG.phases.forEach(p => { if (values[p.id] != null) latest = { period: p.id, value: values[p.id] }; });
+    const met = latest ? (ind.dir === 'min' ? latest.value >= ind.target : latest.value <= ind.target) : null;
+    let change = null;
+    const base = values.baseline;
+    if (latest && base != null && latest.period !== 'baseline') {
+      const diff = latest.value - base;
+      change = { diff, better: ind.dir === 'min' ? diff > 0 : diff < 0 };
+    }
+    return { ind, values, latest, met, change };
+  });
+}
+
+const statusTag = x => x.met == null ? '<span class="tag t-na">No data</span>'
+  : x.met ? '<span class="tag t-str">Met</span>' : '<span class="tag t-imp">Not met</span>';
+
+function changeText(x) {
+  if (!x.change) return '—';
+  const d = x.change.diff;
+  if (Math.abs(d) < 1e-9) return 'No change';
+  const sign = d > 0 ? '+' : '−';
+  return `${sign}${Math.abs(d).toFixed(x.ind.dp)} <span class="muted">(${x.change.better ? 'better' : 'worse'})</span>`;
+}
+
+/* ===================== RENDERING ===================== */
+function renderOverview() {
+  if (!STATE.target) {
+    $('targetMeta').textContent = '';
+    $('kpis').innerHTML = '';
+    $('profile').innerHTML = EMPTY;
+    $('radar').innerHTML = EMPTY;
+    $('findings').innerHTML = '';
+    return;
+  }
+  const S = summarise(STATE.target);
+  $('targetMeta').textContent = `${S.selfCount} self · ${S.raterCount} other raters · ${S.groupsRepresented} rater groups`;
+  const count = flag => S.domains.filter(d => d.flags.includes(flag)).length;
+  const sv = serviceFor(STATE.target);
+  const withData = sv.filter(x => x.met !== null);
+  const metCount = withData.filter(x => x.met).length;
+  $('kpis').innerHTML = [
+    ['Other raters', S.raterCount],
+    ['Self score (avg)', f(S.overallSelf)],
+    ['Others score (avg)', f(S.overallOthers)],
+    ['Strengths', count('strength')],
+    ['Priority areas', count('improve')],
+    ['Blind spots', count('blind')],
+    ['Service targets met (latest)', withData.length ? `${metCount} of ${withData.length}` : '—']
+  ].map(([l, v]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  $('profile').innerHTML = S.domains.map(profileRow).join('');
+  $('radar').innerHTML = radarCard(S);
+  $('findings').innerHTML = findingsHTML(S);
+}
+
+function renderGroups() {
+  if (!STATE.target) { $('groupTable').innerHTML = EMPTY; return; }
+  const S = summarise(STATE.target);
+  const cell = c => c.n === 0 ? '<span class="muted">—</span>'
+    : c.suppressed ? `<span class="muted">n&lt;${CONFIG.minRaters}</span>`
+    : `${f(c.mean)} <span class="muted">(n=${c.n})</span>`;
+  const body = S.domains.map(d => {
+    const ok = d.nOthers >= CONFIG.minRaters;
+    const othersCell = ok ? `${f(d.others)} <span class="muted">(n=${d.nOthers})</span>`
+      : `<span class="muted">n&lt;${CONFIG.minRaters}</span>`;
+    return `<tr><td><strong>${d.id}</strong> ${esc(d.name)}</td>` +
+      CONFIG.groups.map(g => {
+        const c = d.groups[g.key];
+        return `<td class="num" style="background: ${shade(c.mean)}">${cell(c)}</td>`;
+      }).join('') +
+      `<td class="num" style="background: ${shade(ok ? d.others : null)}">${othersCell}</td></tr>`;
+  }).join('');
+  $('groupTable').innerHTML = `<div class="scroll"><table>
+    <thead><tr><th>Domain</th>${CONFIG.groups.map(g => `<th class="num">${esc(g.label)}</th>`).join('')}<th class="num">All other raters</th></tr></thead>
+    <tbody>${body}</tbody></table></div>`;
+}
+
+function renderService() {
+  $('serviceSummary').textContent = '';
+  if (!STATE.target) {
+    $('serviceFor').textContent = '';
+    $('serviceTable').innerHTML = EMPTY;
+    $('serviceMatrix').innerHTML = '';
+    return;
+  }
+  $('serviceFor').textContent = `for ${STATE.target}`;
+  if (!STATE.service.length) {
+    $('serviceTable').innerHTML = '<p class="muted" style="margin: 0">No service data loaded. Use "Load service CSV", or show the demo data.</p>';
+    $('serviceMatrix').innerHTML = '';
+    return;
+  }
+  const sv = serviceFor(STATE.target);
+  $('serviceSummary').textContent = serviceSummary(sv);
+  const rows = sv.map(x => {
+    const cells = CONFIG.phases.map(p => `<td class="num">${fmt(x.ind, x.values[p.id])}</td>`).join('');
+    return `<tr><td>${esc(x.ind.name)}</td><td class="num">${esc(x.ind.text)}</td>${cells}<td class="num">${statusTag(x)}</td><td class="num">${changeText(x)}</td></tr>`;
+  }).join('');
+  const head = `<tr><th>Indicator</th><th class="num">Target</th>${CONFIG.phases.map(p => `<th class="num">${esc(p.label)}</th>`).join('')}<th class="num">Latest status</th><th class="num">Change since baseline</th></tr>`;
+  $('serviceTable').innerHTML = `<div class="scroll"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+
+  const cols = STATE.targets.map(t => ({ t, sv: serviceFor(t) }));
+  const mHead = `<tr><th>Indicator</th><th class="num">Target</th>${cols.map(c => `<th class="num">${esc(c.t)}</th>`).join('')}</tr>`;
+  const mBody = CONFIG.indicators.map((ind, i) => {
+    const cells = cols.map(c => {
+      const x = c.sv[i];
+      const label = x.latest ? CONFIG.phases.find(p => p.id === x.latest.period).label : '';
+      const bg = x.met == null ? '' : x.met ? 'var(--good-bg)' : 'var(--bad-bg)';
+      return `<td class="num" style="background: ${bg}">${x.latest ? fmt(ind, x.latest.value) : '—'} <span class="muted">${esc(label)}</span></td>`;
+    }).join('');
+    return `<tr><td>${esc(ind.name)}</td><td class="num">${esc(ind.text)}</td>${cells}</tr>`;
+  }).join('');
+  $('serviceMatrix').innerHTML = `<div class="scroll"><table><thead>${mHead}</thead><tbody>${mBody}</tbody></table></div>`;
+}
+
+function renderPortfolio() {
+  if (!STATE.targets.length) {
+    $('portfolioTable').innerHTML = EMPTY;
+    $('sharedPriorities').innerHTML = '';
+    return;
+  }
+  const summaries = STATE.targets.map(t => ({ t, S: summarise(t) }));
+  const head = `<tr><th>DDHS</th>${CONFIG.domains.map(d => `<th class="num" title="${esc(d.name)}">${d.id}</th>`).join('')}<th class="num">Overall</th></tr>`;
+  const body = summaries.map(({ t, S }) => {
+    const cells = S.domains.map(d => {
+      const v = d.nOthers >= CONFIG.minRaters ? d.others : null;
+      return `<td class="num" style="background: ${shade(v)}">${f(v)}</td>`;
+    }).join('');
+    return `<tr><td><strong>${esc(t)}</strong></td>${cells}<td class="num"><strong>${f(S.overallOthers)}</strong></td></tr>`;
+  }).join('');
+  const legend = CONFIG.domains.map(d => `<span class="muted">${d.id} ${esc(d.name)}</span>`).join(' · ');
+  $('portfolioTable').innerHTML = `<div class="scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <p style="font-size: 12px; margin-top: 10px">${legend}</p>`;
+
+  const sharedDomains = CONFIG.domains
+    .map(d => ({ d, n: summaries.filter(({ S }) => S.domains.find(x => x.id === d.id).flags.includes('improve')).length }))
+    .filter(x => x.n >= 2)
+    .sort((a, b) => b.n - a.n);
+
+  const svRows = summaries.map(({ t }) => ({ t, sv: serviceFor(t) }));
+  const sharedService = CONFIG.indicators
+    .map((ind, i) => ({ ind, n: svRows.filter(x => x.sv[i].met === false).length, of: svRows.filter(x => x.sv[i].met != null).length }))
+    .filter(x => x.n >= 2)
+    .sort((a, b) => b.n - a.n);
+
+  const items = [
+    ...sharedDomains.map(x => `<li><strong>${x.d.id} ${esc(x.d.name)}</strong>: flagged in ${x.n} of ${summaries.length} DDHS. Consider regional-level support.</li>`),
+    ...sharedService.map(x => `<li><strong>Service: ${esc(x.ind.name)}</strong>: not meeting ${esc(x.ind.text)} in ${x.n} of ${x.of} DDHS. Consider regional-level support.</li>`)
+  ];
+  $('sharedPriorities').innerHTML = items.length
+    ? `<h3 style="margin: 0 0 10px; font-size: 16px">Shared priorities across districts</h3><ul>${items.join('')}</ul>`
+    : '<p class="muted" style="margin: 0">No domain or service target is missed in two or more districts.</p>';
+}
+
+function areaName(id) {
+  const d = CONFIG.domains.find(x => x.id === id);
+  if (d) return `${d.id} ${d.name}`;
+  const i = CONFIG.indicators.find(x => x.id === id);
+  if (i) return `Service: ${i.name}`;
+  return id;
+}
+
+function areaOptions(current) {
+  const dom = CONFIG.domains.map(d => `<option value="${d.id}" ${d.id === current ? 'selected' : ''}>${d.id} ${esc(d.name)}</option>`).join('');
+  const ind = CONFIG.indicators.map(i => `<option value="${i.id}" ${i.id === current ? 'selected' : ''}>Service: ${esc(i.name)}</option>`).join('');
+  return `<optgroup label="Leadership domains">${dom}</optgroup><optgroup label="Service indicators">${ind}</optgroup>`;
+}
+
+function renderActions() {
+  $('suggestFor').textContent = STATE.target ? `for ${STATE.target}` : '';
+  if (!STATE.actions.length) {
+    $('actionsTable').innerHTML = '<p class="muted">No actions yet. Select a DDHS, then choose "Suggest actions".</p>';
+    return;
+  }
+  const rows = STATE.actions.map(a => `<tr data-id="${a.id}">
+    <td>${esc(a.target)}</td>
+    <td><select data-f="area">${areaOptions(a.area)}</select></td>
+    <td><textarea data-f="action">${esc(a.action)}</textarea></td>
+    <td><input data-f="lead" value="${esc(a.lead)}"></td>
+    <td><input type="date" data-f="due" value="${esc(a.due)}"></td>
+    <td><select data-f="status">${STATUSES.map(s =>
+      `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+    <td><button class="ghost" type="button" data-del="${a.id}">Remove</button></td>
+  </tr>`).join('');
+  $('actionsTable').innerHTML = `<div class="scroll"><table>
+    <thead><tr><th>DDHS</th><th>Area</th><th>Action</th><th>Lead</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+function renderAll() {
+  renderOverview();
+  renderGroups();
+  renderService();
+  renderPortfolio();
+  renderActions();
+}
+
+/* ===================== ACTION PLAN ===================== */
+function loadActions() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch (e) { return []; }
+}
+
+function saveActions() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(STATE.actions)); }
+  catch (e) { notice('This browser would not save the action plan, so changes last only until you leave the page.', true); }
+}
+
+function suggestActions() {
+  if (!STATE.target) return notice('Load data and select a DDHS first.', true);
+  const S = summarise(STATE.target);
+  const sv = serviceFor(STATE.target);
+  let added = 0;
+  const addOnce = (area, text) => {
+    if (STATE.actions.some(a => a.target === STATE.target && a.area === area)) return;
+    STATE.actions.push({ id: uid(), target: STATE.target, area, action: text, lead: '', due: '', status: 'Not started' });
+    added++;
+  };
+  S.domains.forEach(d => {
+    const flagged = d.flags.includes('improve') || d.flags.includes('blind');
+    if (!flagged) return;
+    const reconcile = d.flags.includes('blind') && !d.flags.includes('improve');
+    const text = CONFIG.actionBank[d.id];
+    addOnce(d.id, reconcile ? 'Reconcile the self–other gap, then ' + lc(text) : text);
+  });
+  sv.forEach(x => {
+    if (x.met !== false) return;
+    addOnce(x.ind.id, `Review ${lc(x.ind.name)} with the DHMT. The latest value is ${fmt(x.ind, x.latest.value)}, against a target of ${x.ind.text}. Agree one corrective step, a lead and a date.`);
+  });
+  saveActions();
+  renderActions();
+  notice(added
+    ? `Added ${added} suggested action(s) for ${STATE.target}.`
+    : `No new flagged domains or missed targets to add for ${STATE.target}.`);
+}
+
+function addBlank() {
+  STATE.actions.push({
+    id: uid(),
+    target: STATE.target || 'Unassigned',
+    area: CONFIG.domains[0].id,
+    action: '',
+    lead: '',
+    due: '',
+    status: 'Not started'
+  });
+  saveActions();
+  renderActions();
+}
+
+/* Text goes into a box the viewer can copy, so it also works where downloads are blocked. */
+function copyFrom(box, okMsg) {
+  box.focus();
+  box.select();
+  const fallback = 'The text is selected. Press Ctrl+C (or Cmd+C) to copy it.';
+  try {
+    navigator.clipboard.writeText(box.value).then(() => notice(okMsg), () => notice(fallback));
+  } catch (e) {
+    notice(fallback);
+  }
+}
+
+function exportActions() {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['DDHS', 'Area', 'Action', 'Lead', 'Due', 'Status'].join(',')]
+    .concat(STATE.actions.map(a =>
+      [a.target, areaName(a.area), a.action, a.lead, a.due, a.status].map(q).join(',')));
+  $('csvOut').hidden = false;
+  $('csvOut').value = lines.join('\r\n');
+  copyFrom($('csvOut'), 'Action plan copied. Paste it into Excel or a text file.');
+}
+
+/* ===================== DEMO AND TEMPLATES ===================== */
+function itemColumns() {
+  const cols = [];
+  CONFIG.domains.forEach(d => d.formItems.forEach(p => [1, 2, 3, 4].forEach(k => cols.push(p + String(k).padStart(2, '0')))));
+  return cols;
+}
+
+function ratingsTemplate() {
+  return 'target,rater_group,' + itemColumns().join(',');
+}
+
+// Synthetic ratings laid out like a form export: rater codes and item names from the study form.
+function demoRatings() {
+  const rnd = mulberry32(42);
+  const cols = itemColumns();
+  const colDomain = cols.map(c => PREFIX_TO_DOMAIN[c.replace(/\d+$/, '')]);
+  const lines = ['target,rater_group,' + cols.join(',')];
+  const mix = [['ddhs_self', 1], ['superior_health', 3], ['dhmt', 7], ['facility_head', 11], ['frontline', 11], ['community', 9]];
+  ['Demo DDHS A', 'Demo DDHS B', 'Demo DDHS C', 'Demo DDHS D'].forEach(t => {
+    const base = CONFIG.domains.map(() => 2.6 + rnd() * 1.8);
+    mix.forEach(([code, n]) => {
+      const group = CONFIG.groupCodes[code];
+      for (let k = 0; k < n; k++) {
+        const vals = cols.map((c, ci) => {
+          const di = CONFIG.domains.findIndex(d => d.id === colDomain[ci]);
+          let bias = group === 'self' ? 0.5 : group === 'supervisor' ? -0.2 : 0;
+          if (group === 'community' && colDomain[ci] === 'D9') bias -= 0.4;
+          // Demo pattern: self rates transparency and accountability well above staff, so it shows as a blind spot.
+          if (colDomain[ci] === 'D9') bias += group === 'self' ? 0.4 : group === 'facility' ? -0.5 : 0;
+          return Math.round(clamp(base[di] + bias + (rnd() - 0.5) * 1.6, 1, 5));
+        });
+        lines.push([t, code, ...vals].join(','));
+      }
+    });
+  });
+  return lines.join('\n');
+}
+
+// Synthetic service values: each district starts near or below target and drifts towards it over the year.
+function demoService() {
+  const rnd = mulberry32(7);
+  const lines = [SERVICE_HEADER];
+  ['Demo DDHS A', 'Demo DDHS B', 'Demo DDHS C', 'Demo DDHS D'].forEach(t => {
+    CONFIG.indicators.forEach(ind => {
+      const start = ind.target * (0.82 + rnd() * 0.3);
+      CONFIG.phases.forEach((p, i) => {
+        const share = [0, 0.5, 0.9][i];
+        let v = start + (ind.target - start) * share + (rnd() - 0.5) * ind.target * 0.08;
+        if (ind.cap != null) v = Math.min(ind.cap, v);
+        v = Math.max(0, v);
+        lines.push([t, ind.id, p.id, v.toFixed(ind.dp)].join(','));
+      });
+    });
+  });
+  return lines.join('\n');
+}
+
+function showView(name) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + name));
+}
+
+function readFile(input, onText) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => onText(String(reader.result), `"${file.name}"`);
+  reader.readAsText(file);
+  input.value = '';
+}
+
+/* ===================== EVENTS AND INIT ===================== */
+$('btnLoadRatings').addEventListener('click', () => $('fileRatings').click());
+$('btnLoadService').addEventListener('click', () => $('fileService').click());
+$('fileRatings').addEventListener('change', e => readFile(e.target, (text, label) => {
+  const r = loadRatings(text, label, false); commit(); notice(r.msg, !r.ok);
+}));
+$('fileService').addEventListener('change', e => readFile(e.target, (text, label) => {
+  const r = loadService(text, label, false); commit(); notice(r.msg, !r.ok);
+}));
+$('btnDemo').addEventListener('click', () => {
+  const a = loadRatings(demoRatings(), 'synthetic demo data', true);
+  const b = loadService(demoService(), 'synthetic demo data', true);
+  commit();
+  notice(`${a.msg} ${b.msg}`, !(a.ok && b.ok));
+});
+$('btnTemplates').addEventListener('click', () => { showView('method'); copyFrom($('templateRatings'), 'Ratings template copied.'); });
+$('btnCopyRatings').addEventListener('click', () => copyFrom($('templateRatings'), 'Ratings template copied.'));
+$('btnCopyService').addEventListener('click', () => copyFrom($('templateService'), 'Service template copied.'));
+
+$('targetSel').addEventListener('change', e => {
+  STATE.target = e.target.value;
+  renderAll();
+});
+
+$('btnSuggest').addEventListener('click', suggestActions);
+$('btnAddBlank').addEventListener('click', addBlank);
+$('btnExport').addEventListener('click', exportActions);
+
+['input', 'change'].forEach(ev => $('actionsTable').addEventListener(ev, e => {
+  const field = e.target.dataset.f;
+  const tr = e.target.closest('tr[data-id]');
+  if (!field || !tr) return;
+  const a = STATE.actions.find(x => x.id === tr.dataset.id);
+  if (a) { a[field] = e.target.value; saveActions(); }
+}));
+
+$('actionsTable').addEventListener('click', e => {
+  const id = e.target.dataset.del;
+  if (!id) return;
+  STATE.actions = STATE.actions.filter(a => a.id !== id);
+  saveActions();
+  renderActions();
+});
+
+document.querySelectorAll('nav button').forEach(btn =>
+  btn.addEventListener('click', () => showView(btn.dataset.view)));
+
+document.querySelectorAll('[data-min]').forEach(el => { el.textContent = CONFIG.minRaters; });
+$('templateRatings').value = ratingsTemplate();
+$('templateService').value = SERVICE_HEADER;
+STATE.actions = loadActions();
+(() => {
+  const a = loadRatings(demoRatings(), 'synthetic demo data', true);
+  const b = loadService(demoService(), 'synthetic demo data', true);
+  commit();
+  notice(`${a.msg} ${b.msg}`, !(a.ok && b.ok));
+})();
+</script>
+
+</body>
+</html>
