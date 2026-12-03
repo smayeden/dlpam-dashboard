@@ -215,6 +215,33 @@ body { font-family: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, s
 .ring .core text { fill: #fff; text-anchor: middle; }
 .ring .core-a { font-family: "Fira Sans Condensed", "Fira Sans", sans-serif; font-weight: 700; font-size: 30px; }
 .ring .core-b { font-size: 15px; }
+.hero-fig { position: relative; }
+@media (min-width: 861px) { .hero-fig .ring { max-width: 410px; } }
+.ring a { cursor: pointer; outline: none; }
+.ring a .seg path { transition: fill .15s; }
+.ring a:hover .seg path, .ring a:focus-visible .seg path { fill: #2b8a64; }
+.ring a:focus-visible .seg path { stroke: #f2c94c; stroke-width: 3; }
+.ring a:hover .core circle, .ring a:focus-visible .core circle { fill: #7d63f0; }
+.hs-chip { font-size: .75rem; padding: 3px 9px; border-radius: 999px; background: #0e6f8a; color: #fff; text-decoration: none; }
+.hs-chip:hover, .hs-chip:focus-visible { background: #138bad; outline: 2px solid #f2c94c; outline-offset: 1px; }
+.hero-loop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.hero-loop path { fill: none; stroke: #7fb9a3; stroke-width: 2; stroke-dasharray: 5 5; }
+.hero-loop text { font-size: 12px; fill: #a7cbbb; }
+.hero-loop-note { display: none; font-size: .8125rem; color: #a7cbbb; text-align: center; margin: 10px auto 0; max-width: 30em; }
+.hero-fig.no-loop .hero-loop { display: none; }
+.hero-fig.no-loop .hero-loop-note { display: block; }
+#linkmap.area-focus .lm-area { opacity: 1; }
+.hero-link { position: relative; height: 34px; }
+.hero-link::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; border-left: 2px dashed #7fb9a3; }
+.hero-link span { position: absolute; left: calc(50% + 10px); top: 50%; transform: translateY(-50%); font-size: .75rem; color: #a7cbbb; }
+.hero-svc { box-sizing: border-box; max-width: 360px; margin: 0 auto; padding: 12px 14px 14px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 10px; background: rgba(14, 111, 138, .28); }
+.hs-title { margin: 0 0 8px; text-align: center; font-weight: 600; font-size: .9375rem; color: #fff; }
+.hs-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-link, .hero-svc, .hero-loop { opacity: 0; animation: segIn .5s ease-out forwards; animation-delay: 1.05s; }
+  .hero-svc { animation-delay: 1.2s; }
+  .hero-loop { animation-delay: 1.45s; }
+}
 .c-figure figcaption { font-size: .875rem; line-height: 1.5; color: #a7cbbb; text-align: center; max-width: 30em; margin: 14px auto 0; text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
   .ring .seg { opacity: 0; animation: segIn .45s ease-out forwards; animation-delay: calc(.25s + var(--i) * .08s); }
@@ -254,6 +281,53 @@ body { font-family: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, s
 .c-foot .wrap { padding-block: 28px 36px; font-size: .9375rem; line-height: 1.6; color: var(--muted); }
 .c-foot p { margin: 0 0 6px; max-width: 52em; }
 .c-foot a { color: var(--accent); }
+
+.lanes { margin: 8px 0 0; }
+.lane { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 24px; }
+.lane .cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 18px; position: relative; }
+.lane.head .cells span { font-weight: 600; color: var(--accent); font-size: .9375rem; padding-bottom: 10px; }
+.lane-label { padding-top: 0; }
+.lane-label strong { display: block; font-size: .9375rem; }
+.lane-label span { display: block; font-size: .8125rem; color: var(--muted); line-height: 1.4; }
+.lane .line::before { content: ""; position: absolute; left: 6px; right: calc((100% - 90px) / 6 - 6px); top: 6px; border-top: 2px solid #b9d3c6; }
+.lane .cell { position: relative; padding-top: 24px; }
+.lane .cell i { position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; box-sizing: border-box; }
+.lane .cell.round i { background: var(--accent); }
+.lane .cell p { margin: 0; font-size: .875rem; line-height: 1.45; }
+.lane.svc .line::before { border-top-color: #a9cfdc; }
+.lane.svc .cell i { border-radius: 2px; border-color: #0e6f8a; }
+.lane.svc .cell.round i { background: #0e6f8a; }
+.lane .cell.note { padding-top: 0; align-self: start; }
+.lane .cell.note p { margin-top: -8px; padding: 0 6px; background: #fff; display: inline-block; position: relative; color: var(--muted); font-style: italic; font-size: .8125rem; }
+.lane .cell.span2 { grid-column: span 2; text-align: center; }
+.lane.bridge .cells { min-height: 30px; }
+.lane .tie { position: relative; }
+.lane .tie::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; border-left: 2px dashed #9aa5b1; }
+.lane .tie span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.c-steps .svc-note { display: block; margin-top: 4px; font-size: .875rem; color: #0e6f8a; }
+.c-key i.o { margin-left: 18px; }
+.c-key i.s { margin-left: 18px; border-radius: 2px; border-color: #0e6f8a; background: #0e6f8a; }
+@media (min-width: 861px) { .c-steps { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 860px) { .lanes { display: none; } }
+.linkmap-wrap { max-width: 1000px; }
+.linkmap { display: block; width: 100%; height: auto; }
+.linkmap .lm-head { font-weight: 600; font-size: 15px; fill: var(--muted); }
+.linkmap .link { fill: none; stroke: #c4dccf; stroke-width: 1.5; transition: opacity .15s, stroke .15s; }
+.linkmap .node { cursor: pointer; outline: none; }
+.linkmap .node text { font-size: 15px; fill: var(--ink); }
+.linkmap .node circle { fill: var(--accent); }
+.linkmap .node.kpi rect { fill: #0e6f8a; }
+.linkmap .node:focus-visible text { text-decoration: underline; }
+.linkmap.focused .link { opacity: .1; }
+.linkmap.focused .link.on { opacity: 1; stroke: var(--accent); stroke-width: 2.5; }
+.linkmap.focused .node { opacity: .3; }
+.linkmap.focused .node.on { opacity: 1; }
+.linkmap.focused .node.on text { font-weight: 600; }
+.linklist { display: none; margin: 0; }
+.linklist dt { font-weight: 600; margin: 14px 0 6px; }
+.linklist dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.linklist dd span { font-size: .8125rem; padding: 3px 10px; border-radius: 999px; background: #e3f1f5; color: #0b5368; }
+@media (max-width: 760px) { .linkmap-wrap { display: none; } .linklist { display: block; } }
 .to-cover { display: inline-block; margin-top: 6px; color: #fff; font-size: 13px; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .c-hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 40px 48px; }
@@ -297,9 +371,16 @@ body { font-family: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, s
         </div>
         <p class="c-note">The scores shown for North Tongu and Central Tongu are synthetic demo data, not the real ratings of these districts. Files you load and plans you write stay in your browser.</p>
       </div>
-      <figure class="c-figure">
-        <svg class="ring" viewBox="0 0 440 440" role="img" aria-labelledby="ringTitle"><title id="ringTitle">The director in the centre rates themself. Eight groups around them rate the same behaviours: health supervisor, administrative supervisor, peer directors, DHMT members, facility heads, frontline staff, community and partners.</title><defs><path id="arc0_0" d="M128.91,111.06 A142.0,142.0 0 0 1 214.80,78.10"/><path id="arc0_1" d="M140.46,124.87 A124.0,124.0 0 0 1 215.46,96.08"/><path id="arc1_0" d="M225.20,78.10 A142.0,142.0 0 0 1 311.09,111.06"/><path id="arc1_1" d="M224.54,96.08 A124.0,124.0 0 0 1 299.54,124.87"/><path id="arc2_0" d="M320.22,132.57 A133.0,133.0 0 0 1 352.78,212.34"/><path id="arc3_0" d="M316.47,311.55 A133.0,133.0 0 0 0 352.34,233.21"/><path id="arc4_0" d="M219.30,353.00 A133.0,133.0 0 0 0 300.97,325.52"/><path id="arc5_0" d="M130.49,318.37 A133.0,133.0 0 0 0 209.56,352.59"/><path id="arc6_0" d="M87.02,222.09 A133.0,133.0 0 0 0 116.20,303.16"/><path id="arc7_0" d="M87.22,212.34 A133.0,133.0 0 0 1 119.78,132.57"/></defs><g class="seg" style="--i:0"><path d="M110.00,93.02 A168,168 0 0 1 216.77,52.03 L218.12,122.02 A98,98 0 0 0 155.84,145.93Z"/><text dy="0.35em"><textPath href="#arc0_0" startOffset="50%" text-anchor="middle">Health</textPath></text><text dy="0.35em"><textPath href="#arc0_1" startOffset="50%" text-anchor="middle">supervisor</textPath></text></g><g class="seg" style="--i:1"><path d="M223.23,52.03 A168,168 0 0 1 330.00,93.02 L284.16,145.93 A98,98 0 0 0 221.88,122.02Z"/><text dy="0.35em"><textPath href="#arc1_0" startOffset="50%" text-anchor="middle">Admin</textPath></text><text dy="0.35em"><textPath href="#arc1_1" startOffset="50%" text-anchor="middle">supervisor</textPath></text></g><g class="seg" style="--i:2"><path d="M344.65,107.37 A168,168 0 0 1 387.86,213.26 L317.92,216.07 A98,98 0 0 0 292.71,154.30Z"/><text dy="0.35em"><textPath href="#arc2_0" startOffset="50%" text-anchor="middle">Peer directors</textPath></text></g><g class="seg" style="--i:3"><path d="M387.44,233.77 A168,168 0 0 1 339.83,337.75 L289.90,288.69 A98,98 0 0 0 317.67,228.03Z"/><text dy="0.35em"><textPath href="#arc3_0" startOffset="50%" text-anchor="middle">DHMT members</textPath></text></g><g class="seg" style="--i:4"><path d="M324.58,351.48 A168,168 0 0 1 216.19,387.96 L217.78,317.97 A98,98 0 0 0 281.01,296.70Z"/><text dy="0.35em"><textPath href="#arc4_0" startOffset="50%" text-anchor="middle">Facility heads</textPath></text></g><g class="seg" style="--i:5"><path d="M209.74,387.69 A168,168 0 0 1 104.78,342.27 L152.79,291.32 A98,98 0 0 0 214.02,317.82Z"/><text dy="0.35em"><textPath href="#arc5_0" startOffset="50%" text-anchor="middle">Frontline staff</textPath></text></g><g class="seg" style="--i:6"><path d="M90.74,327.31 A168,168 0 0 1 52.00,219.71 L122.00,219.83 A98,98 0 0 0 144.60,282.60Z"/><text dy="0.35em"><textPath href="#arc6_0" startOffset="50%" text-anchor="middle">Community</textPath></text></g><g class="seg" style="--i:7"><path d="M52.14,213.26 A168,168 0 0 1 95.35,107.37 L147.29,154.30 A98,98 0 0 0 122.08,216.07Z"/><text dy="0.35em"><textPath href="#arc7_0" startOffset="50%" text-anchor="middle">Partners</textPath></text></g><g class="core"><circle cx="220" cy="220" r="70"/><text x="220" y="216" class="core-a">DDHS</text><text x="220" y="240" class="core-b">self-rating</text></g></svg>
-        <figcaption>Eight rater groups score the same 48 leadership behaviours, in 12 domains, that the director scores for themself.</figcaption>
+      <figure class="c-figure hero-fig">
+        <svg class="ring" viewBox="0 36 440 368" role="group" aria-labelledby="ringTitle"><title id="ringTitle">The director in the centre rates themself. Eight groups around them rate the same behaviours: health supervisor, administrative supervisor, peer directors, DHMT members, facility heads, frontline staff, community and partners.</title><defs><path id="arc0_0" d="M128.91,111.06 A142.0,142.0 0 0 1 214.80,78.10"/><path id="arc0_1" d="M140.46,124.87 A124.0,124.0 0 0 1 215.46,96.08"/><path id="arc1_0" d="M225.20,78.10 A142.0,142.0 0 0 1 311.09,111.06"/><path id="arc1_1" d="M224.54,96.08 A124.0,124.0 0 0 1 299.54,124.87"/><path id="arc2_0" d="M320.22,132.57 A133.0,133.0 0 0 1 352.78,212.34"/><path id="arc3_0" d="M316.47,311.55 A133.0,133.0 0 0 0 352.34,233.21"/><path id="arc4_0" d="M219.30,353.00 A133.0,133.0 0 0 0 300.97,325.52"/><path id="arc5_0" d="M130.49,318.37 A133.0,133.0 0 0 0 209.56,352.59"/><path id="arc6_0" d="M87.02,222.09 A133.0,133.0 0 0 0 116.20,303.16"/><path id="arc7_0" d="M87.22,212.34 A133.0,133.0 0 0 1 119.78,132.57"/></defs><a href="#dashboard/groups/sup_health" aria-label="Compare the self-rating with health supervisor"><g class="seg" style="--i:0"><path d="M110.00,93.02 A168,168 0 0 1 216.77,52.03 L218.12,122.02 A98,98 0 0 0 155.84,145.93Z"/><text dy="0.35em"><textPath href="#arc0_0" startOffset="50%" text-anchor="middle">Health</textPath></text><text dy="0.35em"><textPath href="#arc0_1" startOffset="50%" text-anchor="middle">supervisor</textPath></text></g></a><a href="#dashboard/groups/sup_admin" aria-label="Compare the self-rating with admin supervisor"><g class="seg" style="--i:1"><path d="M223.23,52.03 A168,168 0 0 1 330.00,93.02 L284.16,145.93 A98,98 0 0 0 221.88,122.02Z"/><text dy="0.35em"><textPath href="#arc1_0" startOffset="50%" text-anchor="middle">Admin</textPath></text><text dy="0.35em"><textPath href="#arc1_1" startOffset="50%" text-anchor="middle">supervisor</textPath></text></g></a><a href="#dashboard/groups/peer" aria-label="Compare the self-rating with peer directors"><g class="seg" style="--i:2"><path d="M344.65,107.37 A168,168 0 0 1 387.86,213.26 L317.92,216.07 A98,98 0 0 0 292.71,154.30Z"/><text dy="0.35em"><textPath href="#arc2_0" startOffset="50%" text-anchor="middle">Peer directors</textPath></text></g></a><a href="#dashboard/groups/dhmt" aria-label="Compare the self-rating with dhmt members"><g class="seg" style="--i:3"><path d="M387.44,233.77 A168,168 0 0 1 339.83,337.75 L289.90,288.69 A98,98 0 0 0 317.67,228.03Z"/><text dy="0.35em"><textPath href="#arc3_0" startOffset="50%" text-anchor="middle">DHMT members</textPath></text></g></a><a href="#dashboard/groups/facility" aria-label="Compare the self-rating with facility heads"><g class="seg" style="--i:4"><path d="M324.58,351.48 A168,168 0 0 1 216.19,387.96 L217.78,317.97 A98,98 0 0 0 281.01,296.70Z"/><text dy="0.35em"><textPath href="#arc4_0" startOffset="50%" text-anchor="middle">Facility heads</textPath></text></g></a><a href="#dashboard/groups/frontline" aria-label="Compare the self-rating with frontline staff"><g class="seg" style="--i:5"><path d="M209.74,387.69 A168,168 0 0 1 104.78,342.27 L152.79,291.32 A98,98 0 0 0 214.02,317.82Z"/><text dy="0.35em"><textPath href="#arc5_0" startOffset="50%" text-anchor="middle">Frontline staff</textPath></text></g></a><a href="#dashboard/groups/community" aria-label="Compare the self-rating with community"><g class="seg" style="--i:6"><path d="M90.74,327.31 A168,168 0 0 1 52.00,219.71 L122.00,219.83 A98,98 0 0 0 144.60,282.60Z"/><text dy="0.35em"><textPath href="#arc6_0" startOffset="50%" text-anchor="middle">Community</textPath></text></g></a><a href="#dashboard/groups/partner" aria-label="Compare the self-rating with partners"><g class="seg" style="--i:7"><path d="M52.14,213.26 A168,168 0 0 1 95.35,107.37 L147.29,154.30 A98,98 0 0 0 122.08,216.07Z"/><text dy="0.35em"><textPath href="#arc7_0" startOffset="50%" text-anchor="middle">Partners</textPath></text></g></a><a href="#dashboard" aria-label="Open the dashboard overview"><g class="core"><circle cx="220" cy="220" r="70"/><text x="220" y="216" class="core-a">DDHS</text><text x="220" y="240" class="core-b">self-rating</text></g></a></svg>
+        <div class="hero-link" aria-hidden="true"><span>read against</span></div>
+        <div class="hero-svc">
+          <p class="hs-title">District service delivery</p>
+          <div class="hs-chips"><a class="hs-chip" href="#links" data-area="Maternal and child health">Maternal and child health</a><a class="hs-chip" href="#links" data-area="Disease control">Disease control</a><a class="hs-chip" href="#links" data-area="Service use">Service use</a><a class="hs-chip" href="#links" data-area="Data and supervision">Data and supervision</a><a class="hs-chip" href="#links" data-area="Staffing">Staffing</a><a class="hs-chip" href="#links" data-area="Finance">Finance</a><a class="hs-chip" href="#links" data-area="Community engagement">Community engagement</a></div>
+        </div>
+        <svg class="hero-loop" aria-hidden="true"><defs><marker id="loopHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fb9a3"/></marker></defs><path id="loopPath" d=""/><text dy="-6"><textPath href="#loopPath" startOffset="50%" text-anchor="middle">Development plan and coaching</textPath></text></svg>
+        <p class="hero-loop-note">Results feed the development plan and coaching, which aim to strengthen leadership before the next round.</p>
+        <figcaption>Eight rater groups score the same 48 leadership behaviours, in 12 domains, that the director scores for themself. The results are read against 10 district service indicators, taken at the same time. Select a rater group to compare it with the self-rating, or a service area to see the leadership domains linked to it.</figcaption>
       </figure>
     </div>
   </section>
@@ -341,16 +422,44 @@ body { font-family: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, s
 
   <section class="c-sec wrap" id="how" aria-labelledby="howTitle">
     <h2 id="howTitle">How a cycle runs</h2>
-    <p class="c-intro">One appraisal cycle lasts a year and follows the Ghana Health Service appraisal year.</p>
+    <p class="c-intro">One cycle lasts a year and follows the Ghana Health Service appraisal year. Leadership and service delivery are measured at the same three points, so a change in one can be read against a change in the other.</p>
+    <div class="lanes" aria-hidden="true">
+      <div class="lane head"><div></div><div class="cells"><span>Baseline</span><span>Months 0 to 1</span><span>Months 2 to 5</span><span>Month 6</span><span>Months 7 to 9</span><span>Month 12</span></div></div>
+      <div class="lane"><div class="lane-label"><strong>Leadership and management</strong><span>360° appraisal of the director</span></div>
+        <div class="cells line">
+          <div class="cell round"><i></i><p>The director and eight rater groups complete the 48-item appraisal</p></div>
+          <div class="cell"><i></i><p>Confidential feedback report, debrief and development plan</p></div>
+          <div class="cell"><i></i><p>Coaching and follow-up on the agreed actions</p></div>
+          <div class="cell round"><i></i><p>Reassessment and progress review</p></div>
+          <div class="cell"><i></i><p>Coaching on what the review found</p></div>
+          <div class="cell round"><i></i><p>Endline reassessment</p></div>
+        </div></div>
+      <div class="lane bridge"><div></div><div class="cells"><div class="tie"><span>Measured together</span></div><div></div><div></div><div class="tie"></div><div></div><div class="tie"></div></div></div>
+      <div class="lane svc"><div class="lane-label"><strong>Service delivery</strong><span>10 district indicators</span></div>
+        <div class="cells line">
+          <div class="cell round"><i></i><p>Indicators at baseline</p></div>
+          <div class="cell note span2"><p>Routine DHIMS2 reporting continues</p></div>
+          <div class="cell round"><i></i><p>Indicators at mid-year, alongside the GHS mid-year review</p></div>
+          <div class="cell note"><p>Routine reporting</p></div>
+          <div class="cell round"><i></i><p>Indicators at year-end, alongside the GHS year-end appraisal</p></div>
+        </div></div>
+    </div>
     <ol class="c-steps">
-      <li class="round"><span class="when">Baseline</span><span class="what">The director and raters complete the 48-item appraisal.</span></li>
+      <li class="round"><span class="when">Baseline</span><span class="what">The director and eight rater groups complete the 48-item appraisal.</span><span class="svc-note">Service indicators taken at the same time.</span></li>
       <li><span class="when">Months 0 to 1</span><span class="what">Confidential feedback report, a facilitated debrief and a development plan.</span></li>
       <li><span class="when">Months 2 to 5</span><span class="what">Coaching and follow-up on the agreed actions.</span></li>
-      <li class="round"><span class="when">Month 6</span><span class="what">Reassessment and progress review, alongside the mid-year review.</span></li>
+      <li class="round"><span class="when">Month 6</span><span class="what">Reassessment and progress review.</span><span class="svc-note">Service indicators taken at the same time, alongside the GHS mid-year review.</span></li>
       <li><span class="when">Months 7 to 9</span><span class="what">Coaching continues on what the review found.</span></li>
-      <li class="round"><span class="when">Month 12</span><span class="what">Endline reassessment, alongside the year-end appraisal.</span></li>
+      <li class="round"><span class="when">Month 12</span><span class="what">Endline reassessment.</span><span class="svc-note">Service indicators taken at the same time, alongside the GHS year-end appraisal.</span></li>
     </ol>
-    <p class="c-key"><i class="f"></i>Rating round <i style="margin-left:18px"></i>Feedback and coaching</p>
+    <p class="c-key"><i class="f"></i>Rating round <i class="o"></i>Feedback and coaching <i class="s"></i>Service indicators</p>
+  </section>
+
+  <section class="c-sec wrap" id="links" aria-labelledby="linksTitle">
+    <h2 id="linksTitle">Where leadership meets service delivery</h2>
+    <p class="c-intro">Each leadership and management domain is linked to the service indicators it is expected to move. These links guide the action plan, and the study tests whether they hold. Point at a domain or an indicator to see its links.</p>
+    <div class="linkmap-wrap"><svg id="linkmap" class="linkmap" viewBox="0 0 1000 549" role="group" aria-label="Expected links between leadership domains and service indicators"><text x="368" y="28" text-anchor="end" class="lm-head">Leadership and management domains</text><text x="634" y="28" class="lm-head">Service indicators</text><path class="link" data-d="D1" data-k="DHIMS2_TIMELY" d="M382,70 C500.0,70 500.0,278 618,278"/><path class="link" data-d="D1" data-k="HEALTH_TALKS" d="M382,70 C500.0,70 500.0,519 618,519"/><path class="link" data-d="D2" data-k="ABSENTEEISM" d="M382,107 C500.0,107 500.0,372 618,372"/><path class="link" data-d="D2" data-k="ATTRITION" d="M382,107 C500.0,107 500.0,413 618,413"/><path class="link" data-d="D3" data-k="FIN_RETURNS" d="M382,144 C500.0,144 500.0,466 618,466"/><path class="link" data-d="D3" data-k="OPD_PER_CAPITA" d="M382,144 C500.0,144 500.0,225 618,225"/><path class="link" data-d="D4" data-k="ABSENTEEISM" d="M382,181 C500.0,181 500.0,372 618,372"/><path class="link" data-d="D4" data-k="ATTRITION" d="M382,181 C500.0,181 500.0,413 618,413"/><path class="link" data-d="D5" data-k="HEALTH_TALKS" d="M382,218 C500.0,218 500.0,519 618,519"/><path class="link" data-d="D5" data-k="IMMUNISATION" d="M382,218 C500.0,218 500.0,119 618,119"/><path class="link" data-d="D5" data-k="SKILLED" d="M382,218 C500.0,218 500.0,78 618,78"/><path class="link" data-d="D6" data-k="MALARIA_TEST" d="M382,255 C500.0,255 500.0,172 618,172"/><path class="link" data-d="D6" data-k="IMMUNISATION" d="M382,255 C500.0,255 500.0,119 618,119"/><path class="link" data-d="D7" data-k="SKILLED" d="M382,292 C500.0,292 500.0,78 618,78"/><path class="link" data-d="D7" data-k="IMMUNISATION" d="M382,292 C500.0,292 500.0,119 618,119"/><path class="link" data-d="D7" data-k="OPD_PER_CAPITA" d="M382,292 C500.0,292 500.0,225 618,225"/><path class="link" data-d="D8" data-k="IMMUNISATION" d="M382,329 C500.0,329 500.0,119 618,119"/><path class="link" data-d="D8" data-k="HEALTH_TALKS" d="M382,329 C500.0,329 500.0,519 618,519"/><path class="link" data-d="D9" data-k="FIN_RETURNS" d="M382,366 C500.0,366 500.0,466 618,466"/><path class="link" data-d="D9" data-k="DHIMS2_TIMELY" d="M382,366 C500.0,366 500.0,278 618,278"/><path class="link" data-d="D10" data-k="FIN_RETURNS" d="M382,403 C500.0,403 500.0,466 618,466"/><path class="link" data-d="D10" data-k="MALARIA_TEST" d="M382,403 C500.0,403 500.0,172 618,172"/><path class="link" data-d="D10" data-k="OPD_PER_CAPITA" d="M382,403 C500.0,403 500.0,225 618,225"/><path class="link" data-d="D11" data-k="SUPERVISION" d="M382,440 C500.0,440 500.0,319 618,319"/><path class="link" data-d="D11" data-k="DHIMS2_TIMELY" d="M382,440 C500.0,440 500.0,278 618,278"/><path class="link" data-d="D11" data-k="MALARIA_TEST" d="M382,440 C500.0,440 500.0,172 618,172"/><path class="link" data-d="D12" data-k="SKILLED" d="M382,477 C500.0,477 500.0,78 618,78"/><path class="link" data-d="D12" data-k="MALARIA_TEST" d="M382,477 C500.0,477 500.0,172 618,172"/><path class="link" data-d="D12" data-k="OPD_PER_CAPITA" d="M382,477 C500.0,477 500.0,225 618,225"/><g class="node" data-d="D1" tabindex="0" role="button" aria-label="Communication: linked to Timely DHIMS2 reporting, Community health talks"><text x="368" y="70" text-anchor="end" dy="0.35em">Communication</text><circle cx="382" cy="70" r="5"/></g><g class="node" data-d="D2" tabindex="0" role="button" aria-label="Team building: linked to Staff absenteeism, Staff attrition"><text x="368" y="107" text-anchor="end" dy="0.35em">Team building</text><circle cx="382" cy="107" r="5"/></g><g class="node" data-d="D3" tabindex="0" role="button" aria-label="Decision-making: linked to Financial returns on time, OPD attendance per capita"><text x="368" y="144" text-anchor="end" dy="0.35em">Decision-making</text><circle cx="382" cy="144" r="5"/></g><g class="node" data-d="D4" tabindex="0" role="button" aria-label="Conflict resolution: linked to Staff absenteeism, Staff attrition"><text x="368" y="181" text-anchor="end" dy="0.35em">Conflict resolution</text><circle cx="382" cy="181" r="5"/></g><g class="node" data-d="D5" tabindex="0" role="button" aria-label="Community engagement: linked to Community health talks, Immunisation coverage, Skilled delivery rate"><text x="368" y="218" text-anchor="end" dy="0.35em">Community engagement</text><circle cx="382" cy="218" r="5"/></g><g class="node" data-d="D6" tabindex="0" role="button" aria-label="Crisis response: linked to Malaria testing before treatment, Immunisation coverage"><text x="368" y="255" text-anchor="end" dy="0.35em">Crisis response</text><circle cx="382" cy="255" r="5"/></g><g class="node" data-d="D7" tabindex="0" role="button" aria-label="Strategic planning: linked to Skilled delivery rate, Immunisation coverage, OPD attendance per capita"><text x="368" y="292" text-anchor="end" dy="0.35em">Strategic planning</text><circle cx="382" cy="292" r="5"/></g><g class="node" data-d="D8" tabindex="0" role="button" aria-label="Stakeholder coordination: linked to Immunisation coverage, Community health talks"><text x="368" y="329" text-anchor="end" dy="0.35em">Stakeholder coordination</text><circle cx="382" cy="329" r="5"/></g><g class="node" data-d="D9" tabindex="0" role="button" aria-label="Transparency and accountability: linked to Financial returns on time, Timely DHIMS2 reporting"><text x="368" y="366" text-anchor="end" dy="0.35em">Transparency and accountability</text><circle cx="382" cy="366" r="5"/></g><g class="node" data-d="D10" tabindex="0" role="button" aria-label="Resource management: linked to Financial returns on time, Malaria testing before treatment, OPD attendance per capita"><text x="368" y="403" text-anchor="end" dy="0.35em">Resource management</text><circle cx="382" cy="403" r="5"/></g><g class="node" data-d="D11" tabindex="0" role="button" aria-label="Supervision and performance monitoring: linked to Supportive supervision visits, Timely DHIMS2 reporting, Malaria testing before treatment"><text x="368" y="440" text-anchor="end" dy="0.35em">Supervision and performance monitoring</text><circle cx="382" cy="440" r="5"/></g><g class="node" data-d="D12" tabindex="0" role="button" aria-label="Quality of care: linked to Skilled delivery rate, Malaria testing before treatment, OPD attendance per capita"><text x="368" y="477" text-anchor="end" dy="0.35em">Quality of care</text><circle cx="382" cy="477" r="5"/></g><g class="node kpi" data-k="SKILLED" data-area="Maternal and child health" tabindex="0" role="button" aria-label="Skilled delivery rate: linked to Community engagement, Strategic planning, Quality of care"><rect x="613" y="73" width="10" height="10" rx="2"/><text x="634" y="78" dy="0.35em">Skilled delivery rate</text></g><g class="node kpi" data-k="IMMUNISATION" data-area="Maternal and child health" tabindex="0" role="button" aria-label="Immunisation coverage: linked to Community engagement, Crisis response, Strategic planning, Stakeholder coordination"><rect x="613" y="114" width="10" height="10" rx="2"/><text x="634" y="119" dy="0.35em">Immunisation coverage</text></g><g class="node kpi" data-k="MALARIA_TEST" data-area="Disease control" tabindex="0" role="button" aria-label="Malaria testing before treatment: linked to Crisis response, Resource management, Supervision and performance monitoring, Quality of care"><rect x="613" y="167" width="10" height="10" rx="2"/><text x="634" y="172" dy="0.35em">Malaria testing before treatment</text></g><g class="node kpi" data-k="OPD_PER_CAPITA" data-area="Service use" tabindex="0" role="button" aria-label="OPD attendance per capita: linked to Decision-making, Strategic planning, Resource management, Quality of care"><rect x="613" y="220" width="10" height="10" rx="2"/><text x="634" y="225" dy="0.35em">OPD attendance per capita</text></g><g class="node kpi" data-k="DHIMS2_TIMELY" data-area="Data and supervision" tabindex="0" role="button" aria-label="Timely DHIMS2 reporting: linked to Communication, Transparency and accountability, Supervision and performance monitoring"><rect x="613" y="273" width="10" height="10" rx="2"/><text x="634" y="278" dy="0.35em">Timely DHIMS2 reporting</text></g><g class="node kpi" data-k="SUPERVISION" data-area="Data and supervision" tabindex="0" role="button" aria-label="Supportive supervision visits: linked to Supervision and performance monitoring"><rect x="613" y="314" width="10" height="10" rx="2"/><text x="634" y="319" dy="0.35em">Supportive supervision visits</text></g><g class="node kpi" data-k="ABSENTEEISM" data-area="Staffing" tabindex="0" role="button" aria-label="Staff absenteeism: linked to Team building, Conflict resolution"><rect x="613" y="367" width="10" height="10" rx="2"/><text x="634" y="372" dy="0.35em">Staff absenteeism</text></g><g class="node kpi" data-k="ATTRITION" data-area="Staffing" tabindex="0" role="button" aria-label="Staff attrition: linked to Team building, Conflict resolution"><rect x="613" y="408" width="10" height="10" rx="2"/><text x="634" y="413" dy="0.35em">Staff attrition</text></g><g class="node kpi" data-k="FIN_RETURNS" data-area="Finance" tabindex="0" role="button" aria-label="Financial returns on time: linked to Decision-making, Transparency and accountability, Resource management"><rect x="613" y="461" width="10" height="10" rx="2"/><text x="634" y="466" dy="0.35em">Financial returns on time</text></g><g class="node kpi" data-k="HEALTH_TALKS" data-area="Community engagement" tabindex="0" role="button" aria-label="Community health talks: linked to Communication, Community engagement, Stakeholder coordination"><rect x="613" y="514" width="10" height="10" rx="2"/><text x="634" y="519" dy="0.35em">Community health talks</text></g></svg></div>
+    <dl class="linklist"><dt>Communication</dt><dd><span>Timely DHIMS2 reporting</span><span>Community health talks</span></dd><dt>Team building</dt><dd><span>Staff absenteeism</span><span>Staff attrition</span></dd><dt>Decision-making</dt><dd><span>Financial returns on time</span><span>OPD attendance per capita</span></dd><dt>Conflict resolution</dt><dd><span>Staff absenteeism</span><span>Staff attrition</span></dd><dt>Community engagement</dt><dd><span>Community health talks</span><span>Immunisation coverage</span><span>Skilled delivery rate</span></dd><dt>Crisis response</dt><dd><span>Malaria testing before treatment</span><span>Immunisation coverage</span></dd><dt>Strategic planning</dt><dd><span>Skilled delivery rate</span><span>Immunisation coverage</span><span>OPD attendance per capita</span></dd><dt>Stakeholder coordination</dt><dd><span>Immunisation coverage</span><span>Community health talks</span></dd><dt>Transparency and accountability</dt><dd><span>Financial returns on time</span><span>Timely DHIMS2 reporting</span></dd><dt>Resource management</dt><dd><span>Financial returns on time</span><span>Malaria testing before treatment</span><span>OPD attendance per capita</span></dd><dt>Supervision and performance monitoring</dt><dd><span>Supportive supervision visits</span><span>Timely DHIMS2 reporting</span><span>Malaria testing before treatment</span></dd><dt>Quality of care</dt><dd><span>Skilled delivery rate</span><span>Malaria testing before treatment</span><span>OPD attendance per capita</span></dd></dl>
   </section>
 
   <section class="c-sec wrap" aria-labelledby="safeTitle">
@@ -1865,7 +1974,73 @@ function route() {
   } else if (!h || h === '#') {
     window.scrollTo(0, 0);
   }
+  if (!onDash) requestAnimationFrame(drawHeroLoop);
 }
+
+/* ===================== COVER: LEADERSHIP AND SERVICE LINK MAP ===================== */
+(() => {
+  const map = document.getElementById('linkmap');
+  if (!map) return;
+  const links = [...map.querySelectorAll('.link')];
+  const clear = () => { map.classList.remove('focused'); map.querySelectorAll('.on').forEach(el => el.classList.remove('on')); };
+  const focusOn = node => {
+    clear();
+    const d = node.dataset.d, k = node.dataset.k;
+    const hit = links.filter(l => (d && l.dataset.d === d) || (k && l.dataset.k === k));
+    if (!hit.length) return;
+    map.classList.add('focused');
+    node.classList.add('on');
+    hit.forEach(l => {
+      l.classList.add('on');
+      map.querySelector(d ? `.node[data-k="${l.dataset.k}"]` : `.node[data-d="${l.dataset.d}"]`).classList.add('on');
+    });
+  };
+  map.querySelectorAll('.node').forEach(n => {
+    n.addEventListener('mouseenter', () => focusOn(n));
+    n.addEventListener('focus', () => focusOn(n));
+    n.addEventListener('click', () => focusOn(n));
+    n.addEventListener('blur', clear);
+  });
+  map.addEventListener('mouseleave', clear);
+})();
+
+/* ===================== COVER: FEEDBACK LOOP AND SERVICE AREA LINKS ===================== */
+function drawHeroLoop() {
+  const fig = document.querySelector('.hero-fig');
+  if (!fig || document.getElementById('cover').hidden) return;
+  const ring = fig.querySelector('.ring'), panel = fig.querySelector('.hero-svc'), path = document.getElementById('loopPath');
+  const f = fig.getBoundingClientRect(), r = ring.getBoundingClientRect(), p = panel.getBoundingClientRect();
+  const scale = r.width / 440;
+  const ringLeft = r.left - f.left + 52 * scale, ringY = r.top - f.top + (220 - 36) * scale;
+  const panelLeft = p.left - f.left, panelY = p.top - f.top + p.height / 2;
+  const out = Math.min(ringLeft, panelLeft) - 30;
+  fig.classList.toggle('no-loop', out < 6);
+  if (out < 6) return;
+  path.setAttribute('d', `M${panelLeft - 4},${panelY} C${out},${panelY} ${out},${ringY} ${ringLeft - 6},${ringY}`);
+  path.setAttribute('marker-end', 'url(#loopHead)');
+}
+window.addEventListener('resize', drawHeroLoop);
+window.addEventListener('load', drawHeroLoop);
+document.fonts && document.fonts.ready.then(drawHeroLoop);
+
+document.querySelectorAll('.hs-chip').forEach(chip => chip.addEventListener('click', () => {
+  const map = document.getElementById('linkmap');
+  if (!map) return;
+  setTimeout(() => {
+    map.classList.remove('focused');
+    map.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    const kpis = [...map.querySelectorAll(`.node.kpi[data-area="${chip.dataset.area}"]`)];
+    if (!kpis.length) return;
+    map.classList.add('focused');
+    kpis.forEach(n => {
+      n.classList.add('on');
+      map.querySelectorAll(`.link[data-k="${n.dataset.k}"]`).forEach(l => {
+        l.classList.add('on');
+        map.querySelector(`.node[data-d="${l.dataset.d}"]`).classList.add('on');
+      });
+    });
+  }, 350);
+}));
 window.addEventListener('hashchange', route);
 route();
 </script>
